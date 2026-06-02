@@ -1,0 +1,1378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>Plinth — AI Production Backbone</title>
+
+  <meta
+    name="description"
+    content="Scale creative production, compress turnaround times and increase agency margins through AI infrastructure."
+  />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+
+  <!-- Tailwind -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            ivory: "#F8F3E7",
+            ink: "#0A0A0A",
+            charcoal: "#1A1A1A",
+            muted: "#707070",
+            accent: {
+              blue: "#0066FF",
+              teal: "#00D4FF",
+              purple: "#9D5FFF",
+            },
+          },
+
+          fontFamily: {
+            display: ["Cormorant Garamond", "serif"],
+            body: ["Inter", "sans-serif"],
+            mono: ["Space Mono", "monospace"],
+          },
+
+          animation: {
+            float: "float 6s ease-in-out infinite",
+            grain: "grain 8s steps(10) infinite",
+            pulseSlow: "pulseSlow 8s ease-in-out infinite",
+            shimmer: "shimmer 2s infinite",
+            glow: "glow 2s ease-in-out infinite",
+          },
+
+          keyframes: {
+            float: {
+              "0%,100%": { transform: "translateY(0px)" },
+              "50%": { transform: "translateY(-12px)" },
+            },
+
+            pulseSlow: {
+              "0%,100%": {
+                opacity: ".3",
+                transform: "scale(1)",
+              },
+              "50%": {
+                opacity: ".6",
+                transform: "scale(1.1)",
+              },
+            },
+
+            grain: {
+              "0%,100%": {
+                transform: "translate(0,0)"
+              },
+              "25%": {
+                transform: "translate(3%,5%)"
+              },
+              "50%": {
+                transform: "translate(-3%,2%)"
+              },
+              "75%": {
+                transform: "translate(4%,-3%)"
+              }
+            },
+            shimmer: {
+              "0%": {
+                backgroundPosition: "-1000px 0"
+              },
+              "100%": {
+                backgroundPosition: "1000px 0"
+              }
+            },
+            glow: {
+              "0%,100%": {
+                boxShadow: "0 0 20px rgba(0, 102, 255, 0.3)"
+              },
+              "50%": {
+                boxShadow: "0 0 40px rgba(0, 102, 255, 0.5)"
+              }
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+
+    html{
+      scroll-behavior:smooth;
+    }
+
+    body{
+      background:#F8F3E7;
+      overflow-x:hidden;
+      font-family:Inter,sans-serif;
+    }
+
+    .grain{
+      position:fixed;
+      inset:0;
+      pointer-events:none;
+      opacity:.035;
+      z-index:999;
+      background-image:url("https://grainy-gradients.vercel.app/noise.svg");
+      animation:grain 8s steps(10) infinite;
+    }
+
+    .hero-title{
+      font-size:clamp(3.5rem,8vw,8rem);
+      line-height:.92;
+      letter-spacing:-.04em;
+    }
+
+    .section-title{
+      font-size:clamp(2.5rem,5vw,5rem);
+      line-height:.95;
+      letter-spacing:-.03em;
+    }
+
+    .glass-nav{
+      backdrop-filter:blur(18px);
+      background:rgba(248,243,231,.75);
+    }
+
+    .spotlight{
+      position:absolute;
+      width:600px;
+      height:600px;
+      border-radius:9999px;
+      background:radial-gradient(
+      circle,
+      rgba(0,0,0,.06) 0%,
+      transparent 70%
+      );
+      pointer-events:none;
+      transform:translate(-50%,-50%);
+      z-index:0;
+    }
+
+    .card-hover{
+      transition:all .45s cubic-bezier(.16,1,.3,1);
+    }
+
+    .card-hover:hover{
+      transform:translateY(-10px);
+    }
+
+    .magnetic{
+      transition:all .25s ease;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #0066FF 0%, #00D4FF 100%);
+      color: #F8F3E7;
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 20px 40px rgba(0, 102, 255, 0.3);
+    }
+
+    .btn-primary:active {
+      transform: translateY(0);
+    }
+
+    .btn-secondary {
+      border: 2px solid #0066FF;
+      color: #0066FF;
+      background: transparent;
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .btn-secondary:hover {
+      background: #0066FF;
+      color: #F8F3E7;
+      transform: translateY(-2px);
+      box-shadow: 0 20px 40px rgba(0, 102, 255, 0.2);
+    }
+
+    .gradient-accent {
+      background: linear-gradient(135deg, #0066FF 0%, #9D5FFF 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .card-modern {
+      background: linear-gradient(135deg, rgba(248, 243, 231, 0.5) 0%, rgba(248, 243, 231, 0.2) 100%);
+      border: 1px solid rgba(0, 102, 255, 0.2);
+      backdrop-filter: blur(10px);
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .card-modern:hover {
+      border-color: rgba(0, 102, 255, 0.4);
+      background: linear-gradient(135deg, rgba(248, 243, 231, 0.7) 0%, rgba(248, 243, 231, 0.4) 100%);
+      box-shadow: 0 20px 40px rgba(0, 102, 255, 0.15);
+    }
+
+    .input-modern {
+      background: rgba(248, 243, 231, 0.5);
+      border: 1px solid rgba(0, 102, 255, 0.2);
+      transition: all 0.3s ease;
+      border-radius: 0.375rem;
+    }
+
+    .input-modern:focus {
+      outline: none;
+      border-color: #0066FF;
+      background: rgba(248, 243, 231, 0.8);
+      box-shadow: 0 0 0 3px rgba(0, 102, 255, 0.1);
+    }
+
+    .badge {
+      background: linear-gradient(135deg, rgba(0, 102, 255, 0.1) 0%, rgba(0, 212, 255, 0.05) 100%);
+      border: 1px solid rgba(0, 102, 255, 0.3);
+      border-radius: 9999px;
+    }
+
+  </style>
+</head>
+
+<body class="text-ink">
+
+<div class="grain"></div>
+
+<div
+id="spotlight"
+class="spotlight hidden lg:block">
+</div>
+
+<!-- PRELOADER -->
+
+<div
+id="preloader"
+class="fixed inset-0 bg-ivory z-[9999] flex items-center justify-center">
+
+  <div class="text-center">
+
+    <p
+    class="font-display italic text-4xl md:text-6xl opacity-0 preloader-line">
+      creative infrastructure.
+    </p>
+
+    <p
+    class="font-display italic text-4xl md:text-6xl opacity-0 preloader-line">
+      the studio backend.
+    </p>
+
+    <p
+    class="font-display italic text-4xl md:text-6xl opacity-0 preloader-line">
+      plinth.
+    </p>
+
+  </div>
+
+</div>
+
+<!-- NAVIGATION -->
+
+<header
+class="fixed top-0 left-0 right-0 z-50">
+
+  <div class="max-w-7xl mx-auto px-6 py-5">
+
+    <div
+    class="glass-nav border border-black/10 rounded-full px-6 py-4 flex items-center justify-between">
+
+      <a
+      href="#"
+      class="font-display text-3xl font-bold tracking-tight">
+        PLINTH
+      </a>
+
+      <!-- DESKTOP -->
+
+      <nav
+      class="hidden lg:flex items-center gap-8">
+
+        <a href="#problem" class="text-sm uppercase tracking-widest hover:opacity-50 transition">
+          Crisis
+        </a>
+
+        <a href="#solution" class="text-sm uppercase tracking-widest hover:opacity-50 transition">
+          Backbone
+        </a>
+
+        <a href="#economics" class="text-sm uppercase tracking-widest hover:opacity-50 transition">
+          Economics
+        </a>
+
+        <a href="#showcase" class="text-sm uppercase tracking-widest hover:opacity-50 transition">
+          Showcase
+        </a>
+
+        <a href="#pilot" class="text-sm uppercase tracking-widest hover:opacity-50 transition">
+          Pilot
+        </a>
+
+      </nav>
+
+      <!-- MOBILE -->
+
+      <button
+      id="mobileBtn"
+      class="lg:hidden">
+
+        <svg
+        xmlns="http://www.w3.org/2000/svg"
+        class="h-7 w-7"
+        fill="none"
+        viewBox="0 0 24 24"
+        stroke="currentColor">
+
+          <path
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="1.5"
+          d="M4 6h16M4 12h16M4 18h16"/>
+
+        </svg>
+
+      </button>
+
+    </div>
+
+  </div>
+
+</header>
+
+<!-- MOBILE MENU -->
+
+<div
+id="mobileMenu"
+class="fixed inset-0 bg-ivory z-40 hidden">
+
+  <div
+  class="h-full flex flex-col items-center justify-center gap-10">
+
+    <a href="#problem" class="text-4xl font-display">
+      Crisis
+    </a>
+
+    <a href="#solution" class="text-4xl font-display">
+      Backbone
+    </a>
+
+    <a href="#economics" class="text-4xl font-display">
+      Economics
+    </a>
+
+    <a href="#showcase" class="text-4xl font-display">
+      Showcase
+    </a>
+
+    <a href="#pilot" class="text-4xl font-display">
+      Pilot
+    </a>
+
+  </div>
+
+</div>
+
+<!-- HERO -->
+
+<section
+class="relative min-h-screen flex items-center overflow-hidden">
+
+  <!-- Glow -->
+
+  <div
+  class="absolute top-0 left-1/2 -translate-x-1/2 w-[900px] h-[900px] rounded-full bg-black/[0.03] blur-[120px] animate-pulseSlow">
+  </div>
+
+  <div
+  class="max-w-7xl mx-auto px-6 w-full pt-40">
+
+    <div
+    class="grid lg:grid-cols-2 gap-20 items-center">
+
+      <!-- LEFT -->
+
+      <div>
+
+        <div
+        class="inline-flex items-center gap-3 badge px-4 py-2 rounded-full mb-8">
+
+          <div
+          class="w-2 h-2 rounded-full bg-accent-blue animate-pulse">
+          </div>
+
+          <span
+          class="font-mono text-xs uppercase tracking-widest text-accent-blue">
+            AI Production Infrastructure
+          </span>
+
+        </div>
+
+        <h1
+        class="hero-title font-display uppercase leading-none">
+
+          Expanding
+          <span class="gradient-accent">Margins</span>
+          Through AI
+          Partnership.
+
+        </h1>
+
+        <p
+        class="mt-8 text-lg md:text-xl text-black/70 max-w-xl leading-relaxed">
+
+          White-label AI production infrastructure for agencies
+          seeking faster delivery, lower costs and stronger margins
+          without compromising creative quality.
+
+        </p>
+
+        <div
+        class="flex flex-wrap gap-5 mt-10">
+
+          <a
+          href="#pilot"
+          class="magnetic btn-primary px-8 py-4 rounded-lg font-medium">
+
+            Schedule Shadow Pilot
+
+          </a>
+
+          <a
+          href="#economics"
+          class="magnetic btn-secondary px-8 py-4 rounded-lg font-medium">
+
+            View Economics
+
+          </a>
+
+        </div>
+
+      </div>
+
+      <!-- RIGHT -->
+
+      <div
+      class="relative">
+
+        <div
+        class="absolute -inset-5 border border-black/10">
+        </div>
+
+        <div
+        class="bg-black p-3 animate-float">
+
+          <div
+          class="aspect-video bg-neutral-900 overflow-hidden">
+
+            <video
+            autoplay
+            muted
+            loop
+            playsinline
+            class="w-full h-full object-cover">
+
+              <source
+              src="6d93002e-3c2b-4742-98e7-40174092aa73.mp4"
+              type="video/mp4">
+
+            </video>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</section>
+<!-- ========================= -->
+<!-- CRISIS SECTION -->
+<!-- ========================= -->
+
+<section
+id="problem"
+class="py-32 border-t border-black">
+
+  <div class="max-w-7xl mx-auto px-6">
+
+    <div
+    class="max-w-4xl mb-24 reveal">
+
+      <span
+      class="font-mono text-xs uppercase tracking-[0.25em] text-black/50">
+
+        01 / The Crisis
+
+      </span>
+
+      <h2
+      class="section-title font-display uppercase mt-5">
+
+        The Margin
+        Squeeze Crisis
+
+      </h2>
+
+      <p
+      class="mt-8 text-xl text-black/65 max-w-3xl leading-relaxed">
+
+        Agencies are trapped between increasing client expectations
+        and outdated production economics. Asset demand is exploding,
+        timelines are shrinking, and traditional workflows can no
+        longer keep pace.
+
+      </p>
+
+    </div>
+
+    <div
+    class="grid lg:grid-cols-3 gap-8">
+
+      <!-- CARD -->
+
+      <div
+      class="card-hover reveal card-modern p-8">
+
+        <div
+        class="font-mono text-xs tracking-widest uppercase text-accent-blue mb-6">
+          01
+        </div>
+
+        <h3
+        class="font-display text-4xl uppercase mb-5">
+
+          Volume
+          Explosion
+
+        </h3>
+
+        <p
+        class="text-black/65 leading-relaxed">
+
+          Modern campaigns demand dozens of platform-specific,
+          audience-specific and localized assets. Production costs
+          continue to rise linearly.
+
+        </p>
+
+      </div>
+
+      <!-- CARD -->
+
+      <div
+      class="card-hover reveal card-modern p-8" style="background: linear-gradient(135deg, rgba(0, 102, 255, 0.1) 0%, rgba(0, 212, 255, 0.05) 100%);">
+
+        <div
+        class="font-mono text-xs tracking-widest uppercase text-accent-blue mb-6">
+          02
+        </div>
+
+        <h3
+        class="font-display text-4xl uppercase mb-5">
+
+          Speed
+          Imperative
+
+        </h3>
+
+        <p
+        class="text-black/65 leading-relaxed">
+
+          Marketing cycles now operate in hours and days, while
+          traditional production pipelines still operate in weeks.
+
+        </p>
+
+      </div>
+
+      <!-- CARD -->
+
+      <div
+      class="card-hover reveal card-modern p-8">
+
+        <div
+        class="font-mono text-xs tracking-widest uppercase text-accent-blue mb-6">
+          03
+        </div>
+
+        <h3
+        class="font-display text-4xl uppercase mb-5">
+
+          Margin
+          Trap
+
+        </h3>
+
+        <p
+        class="text-black/65 leading-relaxed">
+
+          Agencies absorb rising production costs to preserve
+          relationships, sacrificing profitability and limiting
+          future growth.
+
+        </p>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</section>
+
+<!-- ========================= -->
+<!-- BACKBONE SECTION -->
+<!-- ========================= -->
+
+<section
+id="solution"
+class="bg-black text-ivory py-36 overflow-hidden relative">
+
+  <!-- ambient glow -->
+
+  <div
+  class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] rounded-full bg-white/[0.03] blur-[160px]">
+  </div>
+
+  <div
+  class="max-w-7xl mx-auto px-6 relative z-10">
+
+    <div
+    class="grid lg:grid-cols-2 gap-24 items-center">
+
+      <!-- COPY -->
+
+      <div class="reveal">
+
+        <span
+        class="font-mono text-xs uppercase tracking-[0.25em] text-white/40">
+
+          02 / The Backbone
+
+        </span>
+
+        <h2
+        class="section-title font-display uppercase mt-5">
+
+          Invisible AI
+          Production
+          Infrastructure
+
+        </h2>
+
+        <p
+        class="text-lg text-white/70 leading-relaxed mt-10">
+
+          Plinth functions as a completely white-label production
+          backbone for agencies. Clients never see us. Your team
+          retains ownership of the relationship while benefiting from
+          AI-powered scale.
+
+        </p>
+
+        <p
+        class="text-lg text-white/60 leading-relaxed mt-6">
+
+          Faster production, lower costs, higher output and stronger
+          margins—all without sacrificing creative standards.
+
+        </p>
+
+        <!-- comparison -->
+
+        <div
+        class="mt-12 border border-white/15 p-8 rounded-lg" style="border-color: rgba(0, 212, 255, 0.3); background: linear-gradient(135deg, rgba(0, 102, 255, 0.05) 0%, rgba(0, 212, 255, 0.03) 100%);">
+
+          <div
+          class="flex justify-between items-center py-4 border-b border-white/10">
+
+            <span class="text-white/60">
+              Traditional Production
+            </span>
+
+            <span
+            class="font-display text-4xl line-through text-white/50">
+
+              14 Days
+
+            </span>
+
+          </div>
+
+          <div
+          class="flex justify-between items-center py-4">
+
+            <span class="text-white/90">
+              Plinth Infrastructure
+            </span>
+
+            <span
+            class="font-display text-5xl" style="background: linear-gradient(135deg, #00D4FF 0%, #0066FF 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">
+
+              48 Hours
+
+            </span>
+
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- STATS -->
+
+      <div
+      class="grid grid-cols-2 gap-6">
+
+        <!-- STAT -->
+
+        <div
+        class="card-hover reveal border border-white/15 p-8 min-h-[240px] flex flex-col justify-between rounded-lg" style="border-color: rgba(0, 212, 255, 0.2); background: linear-gradient(135deg, rgba(0, 102, 255, 0.1) 0%, rgba(0, 212, 255, 0.05) 100%);">
+
+          <div
+          class="font-mono text-xs uppercase tracking-widest" style="color: rgba(0, 212, 255, 0.7);">
+
+            execution speed
+
+          </div>
+
+          <div>
+
+            <div
+            class="counter font-display text-7xl" style="background: linear-gradient(135deg, #00D4FF 0%, #0066FF 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;"
+            data-target="10">
+
+              0
+
+            </div>
+
+            <p
+            class="mt-3 text-white/60">
+
+              Faster delivery cycles
+
+            </p>
+
+          </div>
+
+        </div>
+
+        <!-- STAT -->
+
+        <div
+        class="card-hover reveal border border-white/15 p-8 min-h-[240px] flex flex-col justify-between rounded-lg" style="border-color: rgba(0, 212, 255, 0.2); background: linear-gradient(135deg, rgba(0, 102, 255, 0.1) 0%, rgba(0, 212, 255, 0.05) 100%);">
+
+          <div
+          class="font-mono text-xs uppercase tracking-widest" style="color: rgba(0, 212, 255, 0.7);">
+
+            savings
+
+          </div>
+
+          <div>
+
+            <div
+            class="counter font-display text-7xl" style="background: linear-gradient(135deg, #00D4FF 0%, #0066FF 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;"
+            data-target="60">
+
+              0
+
+            </div>
+
+            <p
+            class="mt-3 text-white/60">
+
+              Reduced production cost
+
+            </p>
+
+          </div>
+
+        </div>
+
+        <!-- STAT -->
+
+        <div
+        class="card-hover reveal border border-white/15 p-8 min-h-[240px] flex flex-col justify-between rounded-lg" style="border-color: rgba(0, 212, 255, 0.2); background: linear-gradient(135deg, rgba(0, 102, 255, 0.1) 0%, rgba(0, 212, 255, 0.05) 100%);">
+
+          <div
+          class="font-mono text-xs uppercase tracking-widest" style="color: rgba(0, 212, 255, 0.7);">
+
+            compliance
+
+          </div>
+
+          <div>
+
+            <div
+            class="counter font-display text-7xl" style="background: linear-gradient(135deg, #00D4FF 0%, #0066FF 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;"
+            data-target="98">
+
+              0
+
+            </div>
+
+            <p
+            class="mt-3 text-white/60">
+
+              Brand consistency
+
+            </p>
+
+          </div>
+
+        </div>
+
+        <!-- STAT -->
+
+        <div
+        class="card-hover reveal border border-white/15 p-8 min-h-[240px] flex flex-col justify-between rounded-lg" style="border-color: rgba(0, 212, 255, 0.2); background: linear-gradient(135deg, rgba(0, 102, 255, 0.1) 0%, rgba(0, 212, 255, 0.05) 100%);">
+
+          <div
+          class="font-mono text-xs uppercase tracking-widest" style="color: rgba(0, 212, 255, 0.7);">
+
+            visibility
+
+          </div>
+
+          <div>
+
+            <div
+            class="counter font-display text-7xl" style="background: linear-gradient(135deg, #00D4FF 0%, #0066FF 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;"
+            data-target="100">
+
+              0
+
+            </div>
+
+            <p
+            class="mt-3 text-white/60">
+
+              White-label operation
+
+            </p>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</section>
+
+<!-- ========================= -->
+<!-- ECONOMICS INTRO -->
+<!-- ========================= -->
+
+<section
+id="economics"
+class="py-36">
+
+  <div
+  class="max-w-7xl mx-auto px-6">
+
+    <div
+    class="max-w-5xl reveal">
+
+      <span
+      class="font-mono text-xs uppercase tracking-[0.25em] text-black/50">
+
+        03 / Economics
+
+      </span>
+
+      <h2
+      class="section-title font-display uppercase mt-5">
+
+        The Economics
+        Of Cooperation
+
+      </h2>
+
+      <p
+      class="text-xl text-black/65 mt-10 max-w-4xl leading-relaxed">
+
+        Traditional agency-production relationships operate as a
+        zero-sum game. When production costs rise, agency margins
+        shrink.
+
+        Plinth creates a cooperative model where technology,
+        agencies and clients all benefit from efficiency gains.
+
+      </p>
+
+    </div>
+  </div>
+</section>
+<!-- ========================= -->
+<!-- ECONOMICS CHART -->
+<!-- ========================= -->
+
+<section class="pb-36">
+
+  <div class="max-w-7xl mx-auto px-6">
+
+    <div
+    class="border border-black p-10 reveal rounded-lg" style="border-color: rgba(0, 102, 255, 0.3); background: linear-gradient(135deg, rgba(0, 102, 255, 0.05) 0%, rgba(0, 212, 255, 0.02) 100%);">
+
+      <div
+      class="flex flex-col lg:flex-row justify-between mb-16 gap-10">
+
+        <div>
+          <h3 class="font-display text-5xl uppercase">
+            Value Created
+          </h3>
+
+          <p class="mt-4 text-black/60 max-w-xl">
+            Comparing traditional production relationships against
+            Plinth's cooperative infrastructure model.
+          </p>
+        </div>
+
+        <div
+        class="font-mono text-xs uppercase tracking-[0.25em]" style="color: #0066FF;">
+          Revenue Simulation
+        </div>
+
+      </div>
+
+      <div
+      class="grid lg:grid-cols-2 gap-20">
+
+        <!-- Traditional -->
+
+        <div>
+
+          <h4
+          class="font-display text-3xl uppercase mb-10">
+
+            Traditional
+
+          </h4>
+
+          <div class="space-y-8">
+
+            <div>
+
+              <div class="flex justify-between mb-2">
+                <span>Agency Revenue</span>
+                <span>10M</span>
+              </div>
+
+              <div class="h-4 bg-black/10 overflow-hidden rounded-full">
+                <div class="chart-bar h-full rounded-full" style="background: linear-gradient(90deg, #0066FF 0%, #00D4FF 100%); width: 60%;"></div>
+              </div>
+
+            </div>
+
+            <div>
+
+              <div class="flex justify-between mb-2">
+                <span>Production Efficiency</span>
+                <span>5M</span>
+              </div>
+
+              <div class="h-4 bg-black/10 overflow-hidden rounded-full">
+                <div class="chart-bar h-full rounded-full" style="background: linear-gradient(90deg, #0066FF 0%, #00D4FF 100%); width: 30%;"></div>
+              </div>
+
+            </div>
+
+            <div>
+
+              <div class="flex justify-between mb-2">
+                <span>Client Satisfaction</span>
+                <span>7M</span>
+              </div>
+
+              <div class="h-4 bg-black/10 overflow-hidden rounded-full">
+                <div class="chart-bar h-full rounded-full" style="background: linear-gradient(90deg, #0066FF 0%, #00D4FF 100%); width: 45%;"></div>
+              </div>
+
+            </div>
+
+          </div>
+
+        </div>
+
+        <!-- Plinth -->
+
+        <div>
+
+          <h4
+          class="font-display text-3xl uppercase mb-10">
+
+            Plinth
+
+          </h4>
+
+          <div class="space-y-8">
+
+            <div>
+
+              <div class="flex justify-between mb-2">
+                <span>Agency Revenue</span>
+                <span>16M</span>
+              </div>
+
+              <div class="h-4 bg-black/10 overflow-hidden rounded-full">
+                <div class="chart-bar h-full rounded-full" style="background: linear-gradient(90deg, #0066FF 0%, #00D4FF 100%); width: 100%;"></div>
+              </div>
+
+            </div>
+
+            <div>
+
+              <div class="flex justify-between mb-2">
+                <span>Production Efficiency</span>
+                <span>12M</span>
+              </div>
+
+              <div class="h-4 bg-black/10 overflow-hidden rounded-full">
+                <div class="chart-bar h-full rounded-full" style="background: linear-gradient(90deg, #0066FF 0%, #00D4FF 100%); width: 80%;"></div>
+              </div>
+
+            </div>
+
+            <div>
+
+              <div class="flex justify-between mb-2">
+                <span>Client Satisfaction</span>
+                <span>14M</span>
+              </div>
+
+              <div class="h-4 bg-black/10 overflow-hidden rounded-full">
+                <div class="chart-bar h-full rounded-full" style="background: linear-gradient(90deg, #0066FF 0%, #00D4FF 100%); width: 90%;"></div>
+              </div>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</section>
+
+<!-- ========================= -->
+<!-- SHOWCASE -->
+<!-- ========================= -->
+
+<section
+id="showcase"
+class="py-36 bg-black text-ivory">
+
+  <div class="max-w-7xl mx-auto px-6">
+
+    <div class="mb-24 reveal">
+
+      <span
+      class="font-mono text-xs uppercase tracking-[0.25em] text-white/40">
+
+        04 / Showcase
+
+      </span>
+
+      <h2
+      class="section-title font-display uppercase mt-5">
+
+        Uncompromising
+        Quality
+
+      </h2>
+
+    </div>
+
+    <div
+    class="grid lg:grid-cols-2 gap-12">
+
+      <!-- CARD -->
+
+      <div
+      class="group reveal overflow-hidden border border-white/10 rounded-lg" style="border-color: rgba(0, 212, 255, 0.3);">
+
+        <div
+        class="aspect-[3/4] overflow-hidden relative">
+
+          <img
+          src="image.png"
+          alt=""
+          class="w-full h-full object-cover transition duration-700 group-hover:scale-110">
+          
+          <div class="absolute inset-0 opacity-0 group-hover:opacity-20 transition duration-700";"></div>
+
+        </div>
+
+        <div class="p-8" style="background: linear-gradient(135deg, rgba(0, 102, 255, 0.08) 0%, rgba(0, 212, 255, 0.04) 100%);">
+
+          <h3
+          class="font-display text-4xl uppercase">
+
+            Luxury Perfume
+            Campaign
+
+          </h3>
+
+          <p
+          class="mt-5 text-white/60">
+
+            4,000+ production-ready assets created using
+            AI-assisted workflows while maintaining luxury
+            visual standards.
+
+          </p>
+
+        </div>
+
+      </div>
+
+      <!-- CARD -->
+
+      <div
+      class="group reveal overflow-hidden border border-white/10 rounded-lg">
+
+        <div
+        class="aspect-[3/4] overflow-hidden relative">
+
+          <img
+          src="image1.png"
+          alt=""
+          class="w-full h-full object-cover transition duration-700 group-hover:scale-110">
+          
+          <div class="absolute inset-0 opacity-0 group-hover:opacity-20 transition duration-700";"></div>
+
+        </div>
+
+        <div class="p-8" style="background: linear-gradient(135deg, rgba(0, 102, 255, 0.08) 0%, rgba(0, 212, 255, 0.04) 100%);">
+
+          <h3
+          class="font-display text-4xl uppercase">
+
+            Brand Alignment
+            System
+
+          </h3>
+
+          <p
+          class="mt-5 text-white/60">
+
+            Custom-trained workflows ensuring visual consistency,
+            color accuracy and brand safety across every output.
+
+          </p>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</section>
+
+<!-- ========================= -->
+<!-- PILOT -->
+<!-- ========================= -->
+
+<section
+id="pilot"
+class="py-36">
+
+  <div
+  class="max-w-7xl mx-auto px-6">
+
+    <div
+    class="grid lg:grid-cols-2 gap-20">
+
+      <!-- LEFT -->
+
+      <div class="reveal">
+
+        <span
+        class="font-mono text-xs uppercase tracking-[0.25em] text-black/50">
+
+          05 / Shadow Pilot
+
+        </span>
+
+        <h2
+        class="section-title font-display uppercase mt-5">
+
+          Risk Free
+          Validation
+
+        </h2>
+
+        <p
+        class="mt-8 text-lg text-black/65 max-w-xl">
+
+          Select any campaign your agency recently produced.
+          We'll recreate it in 48 hours and compare output,
+          quality, speed and economics.
+
+        </p>
+
+        <div
+        class="mt-12 space-y-6">
+
+          <div class="border-l-2 border-black pl-6">
+            Scope Alignment
+          </div>
+
+          <div class="border-l-2 border-black pl-6">
+            Campaign Selection
+          </div>
+
+          <div class="border-l-2 border-black pl-6">
+            48-Hour Build
+          </div>
+
+          <div class="border-l-2 border-black pl-6">
+            Economic Review
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- FORM -->
+
+      <div
+      class="border border-black p-10 reveal rounded-lg" style="border-color: rgba(0, 102, 255, 0.3); background: linear-gradient(135deg, rgba(0, 102, 255, 0.05) 0%, rgba(0, 212, 255, 0.02) 100%);">
+
+        <form
+        id="shadow-pilot-form"
+        class="space-y-6">
+
+          <input
+          type="text"
+          placeholder="Agency Name"
+          required="true"
+          class="input-modern w-full p-4">
+
+          <input
+          type="text"
+          placeholder="Contact Name"
+           required="true"
+          class="input-modern w-full p-4">
+
+          <input
+          type="email"
+          placeholder="Work Email"
+           required="true"
+          class="input-modern w-full p-4">
+
+          <input
+          type="text"
+          placeholder="Monthly Asset Volume"
+           required="true"
+          class="input-modern w-full p-4">
+
+          <textarea
+          rows="5"
+          placeholder="Current production bottlenecks..."
+          class="input-modern w-full p-4"></textarea>
+
+          <button
+          class="btn-primary w-full py-5 uppercase tracking-widest rounded-lg font-medium">
+
+            Schedule Shadow Pilot
+
+          </button>
+
+        </form>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</section>
+
+<!-- ========================= -->
+<!-- FOOTER -->
+<!-- ========================= -->
+
+<footer
+class="border-t border-black py-20">
+
+  <div
+  class="max-w-7xl mx-auto px-6">
+
+    <div
+    class="flex flex-col lg:flex-row justify-between gap-10">
+
+      <div>
+
+        <h2
+        class="font-display text-5xl uppercase">
+
+          PLINTH
+
+        </h2>
+
+        <p
+        class="mt-3 font-mono text-xs tracking-[0.25em] uppercase text-black/50">
+
+          White-label AI Production Backbone
+
+        </p>
+
+      </div>
+
+      <div
+      class="space-y-3 text-black/60">
+
+        <p>plinth28@gmail.com</p>
+
+        <p>Berlin · India</p>
+
+      </div>
+
+    </div>
+
+    <div
+    class="mt-16 pt-8 border-t border-black/10 flex flex-col lg:flex-row justify-between gap-4 text-sm text-black/50">
+
+      <span>
+        © 2026 Plinth. All rights reserved.
+      </span>
+
+      <span>
+        Built for the next generation of agencies.
+      </span>
+
+    </div>
+
+  </div>
+
+</footer>
+<script src="index.js"></script>
+</body>
+</html>
